@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+/tegu_models/
+results/
+results_tegu/
+/tegu_qwen3_5/table2.csv
