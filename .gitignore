@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Model weights & checkpoints
+*.bin
+*.pt
+*.pth
+*.safetensors
+
+# Logs, temporary & local env files
+*.log
+*.tmp
+.env
+.DS_Store
+
+# Training & evaluation outputs
+/tegu_models/
+mtp_output_*/
+results/
+results_tegu/
+results_vllm_tegu/
+ablation/results/
+/tegu_qwen3_5/table2.csv
+truthfulqa/full/
+truthfulqa/table4.csv
+truthfulqa/verification.json

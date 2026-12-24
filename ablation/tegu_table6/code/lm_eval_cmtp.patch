@@ -1,0 +1,63 @@
+--- a/lm_eval/models/huggingface.py
++++ b/lm_eval/models/huggingface.py
+@@ -44,6 +44,8 @@
+     stop_sequences_criteria,
+ )
+ 
++
++from .cmtp_model import LLMWithCMTP
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterator, Sequence
+@@ -108,9 +110,13 @@
+         think_end_token: str | int | None = None,
+         enable_thinking: bool | None = None,
+         chat_template_args: dict[str, Any] | None = None,
++        use_tg: bool = False,
++        tg_checkpoint: str | None = None,
+         **kwargs,
+     ) -> None:
+         super().__init__()
++        self.use_tg = use_tg
++        self.tg_checkpoint = tg_checkpoint
+         # optionally: take in an already-initialized transformers.PreTrainedModel
+         if not isinstance(pretrained, str):
+             eval_logger.warning(
+@@ -621,6 +627,37 @@
+             )
+         )
+ 
++        if self.use_tg:
++            if LLMWithCMTP is None:
++                raise ImportError("TG: Cannot use TG because cmtp_model.LLMWithCMTP could not be imported.")
++            
++            if "torch_dtype" not in model_kwargs:
++                model_kwargs["torch_dtype"] = get_dtype(dtype)
++
++            if "attn_implementation" not in model_kwargs:
++                 if "attn_implementation" in kwargs:
++                     model_kwargs["attn_implementation"] = kwargs["attn_implementation"]
++
++            eval_logger.info(f"TG: Initializing LLMWithCMTP with kwargs={model_kwargs.keys()}")
++
++            #pretrained = os.path.expanduser(pretrained)
++            self._model = LLMWithCMTP(
++                model_path=pretrained,
++                **model_kwargs
++            )
++            
++            if self.tg_checkpoint:
++                #self.tg_checkpoint = os.path.expanduser(self.tg_checkpoint)
++                eval_logger.info(f"TG: Loading TG projector weights from {self.tg_checkpoint}")
++                from safetensors.torch import load_file
++                state_dict = load_file(str(self.tg_checkpoint), device="cpu") if str(self.tg_checkpoint).endswith(".safetensors") else torch.load(self.tg_checkpoint, map_location="cpu", weights_only=True)
++                load_result = self._model.load_state_dict(state_dict, strict=True)
++            
++            if "device_map" not in model_kwargs and not (parallelize or hasattr(self, "accelerator")):
++                 self._model.to(self.device)
++
++            return
++        
+         if not autogptq and not gptqmodel:
+             if model_kwargs.get("load_in_4bit"):
+                 assert vparse(transformers.__version__) >= vparse("4.30.0"), (

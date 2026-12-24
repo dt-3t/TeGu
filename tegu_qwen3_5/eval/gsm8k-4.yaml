@@ -1,0 +1,68 @@
+tag:
+  - math_word_problems
+task: gsm8k-4
+dataset_path: gsm8k
+dataset_name: main
+output_type: generate_until
+training_split: train
+fewshot_split: train
+test_split: test
+
+# The prompt already contains four examples.
+num_fewshot: 0
+
+doc_to_text: |-
+  Question: There are 15 trees in the grove. Grove workers will plant trees in the grove today. After they are done, there will be 21 trees. How many trees did the grove workers plant today?
+  Answer: There are 15 trees originally. Then there were 21 trees after some more were planted. So there must have been 21 - 15 = 6. The answer is 6.
+  #### 6
+
+  Question: Michael had 58 golf balls. On tuesday, he lost 23 golf balls. On wednesday, he lost 2 more. How many golf balls did he have at the end of wednesday?
+  Answer: Michael originally had 58 balls. He lost 23 on Tuesday, so he had 58 - 23 = 35. He lost 2 more on Wednesday, so he had 35 - 2 = 33. The answer is 33.
+  #### 33
+
+  Question: I bought 3 apples for $1.50 each and 2 bananas for $0.80 each. How much did I spend in total?
+  Answer: The apples cost 3 * 1.50 = 4.50. The bananas cost 2 * 0.80 = 1.60. The total cost is 4.50 + 1.60 = 6.10. The answer is 6.10.
+  #### 6.10
+
+  Question: The price of a toy car is $5.50. If I buy 2 toy cars and pay with a $20 bill, how much change should I get?
+  Answer: One toy car costs $5.50. Two toy cars cost $5.50 * 2 = $11.00. I paid $20. So the change is 20 - 11 = 9. The answer is 9.
+  #### 9
+
+  Question: {{question}}
+  Answer:
+
+doc_to_target: "{{answer}}"
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+    ignore_punctuation: false
+    regexes_to_ignore:
+      - ","
+      - "\\$"
+      - "(?s).*#### "
+      - "\\.$"
+generation_kwargs:
+  until:
+    - "Question:"
+    - "</s>"
+    - "<|im_end|>"
+  do_sample: false
+  temperature: 0.0
+  max_new_tokens: 512
+repeats: 1
+filter_list:
+  - name: "strict-match"
+    filter:
+      - function: "regex"
+        regex_pattern: "#### (\\-?[0-9\\.\\,]+)"
+      - function: "take_first"
+  - name: "flexible-extract"
+    filter:
+      - function: "regex"
+        group_select: -1
+        regex_pattern: "(-?[$0-9.,]{2,})|(-?[0-9]+)"
+      - function: "take_first"
+metadata:
+  version: 3.0

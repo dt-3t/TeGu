@@ -1,0 +1,158 @@
+{
+  "results": {
+    "humaneval_plus": {
+      "alias": "humaneval_plus",
+      "pass@1,create_test": 0.5914634146341463,
+      "pass@1_stderr,create_test": 0.03850220643693083
+    }
+  },
+  "group_subtasks": {
+    "humaneval_plus": []
+  },
+  "configs": {
+    "humaneval_plus": {
+      "task": "humaneval_plus",
+      "dataset_path": "evalplus/humanevalplus",
+      "test_split": "test",
+      "doc_to_text": "{{prompt}}",
+      "doc_to_target": "{{test}}\ncheck({{entry_point}})",
+      "unsafe_code": true,
+      "description": "",
+      "target_delimiter": " ",
+      "fewshot_delimiter": "\n\n",
+      "fewshot_config": {
+        "sampler": "default",
+        "split": null,
+        "process_docs": null,
+        "fewshot_indices": null,
+        "samples": null,
+        "doc_to_text": "{{prompt}}",
+        "doc_to_choice": null,
+        "doc_to_target": "{{test}}\ncheck({{entry_point}})",
+        "gen_prefix": null,
+        "fewshot_delimiter": "\n\n",
+        "target_delimiter": " "
+      },
+      "num_fewshot": 0,
+      "metric_list": [
+        {
+          "metric": "def pass_at_k(references: list[str], predictions: list[list[str]], k: list[int] = None):\n    global compute_\n    assert k is not None\n    if isinstance(k, int):\n        k = [k]\n    res = compute_.compute(\n        references=references,\n        predictions=predictions,\n        k=k,\n    )\n    return res[0]\n",
+          "aggregation": "mean",
+          "higher_is_better": true,
+          "k": [
+            1
+          ]
+        }
+      ],
+      "output_type": "generate_until",
+      "generation_kwargs": {
+        "until": [
+          "\nclass",
+          "\ndef",
+          "\n#",
+          "\nif",
+          "\nprint"
+        ],
+        "max_gen_toks": 1024,
+        "do_sample": false,
+        "custom_generate": "tegu",
+        "trust_remote_code": true,
+        "mtp_alpha": 0.4,
+        "future_offsets_comb_idx": 0
+      },
+      "repeats": 1,
+      "filter_list": [
+        {
+          "name": "create_test",
+          "filter": [
+            {
+              "function": "custom",
+              "filter_fn": "<function build_predictions at 0x7f740a204ee0>"
+            }
+          ]
+        }
+      ],
+      "should_decontaminate": false,
+      "metadata": {
+        "version": 1.0,
+        "pretrained": "Qwen/Qwen3-8B",
+        "use_tg": true,
+        "tg_checkpoint": "Qwen3-8B.bin"
+      }
+    }
+  },
+  "versions": {
+    "humaneval_plus": 1.0
+  },
+  "n-shot": {
+    "humaneval_plus": 0
+  },
+  "higher_is_better": {
+    "humaneval_plus": {
+      "pass_at_k": true
+    }
+  },
+  "n-samples": {
+    "humaneval_plus": {
+      "original": 164,
+      "effective": 164
+    }
+  },
+  "config": {
+    "model": "hf",
+    "model_args": {
+      "pretrained": "Qwen/Qwen3-8B",
+      "use_tg": true,
+      "tg_checkpoint": "Qwen3-8B.bin"
+    },
+    "model_num_parameters": 8190735360,
+    "model_dtype": "torch.bfloat16",
+    "model_revision": "main",
+    "model_sha": "",
+    "batch_size": "8",
+    "batch_sizes": [],
+    "device": "cuda:3",
+    "use_cache": null,
+    "limit": null,
+    "bootstrap_iters": 100000,
+    "gen_kwargs": {
+      "custom_generate": "tegu",
+      "trust_remote_code": true,
+      "mtp_alpha": 0.4,
+      "future_offsets_comb_idx": 0
+    },
+    "random_seed": 0,
+    "numpy_seed": 1234,
+    "torch_seed": 1234,
+    "fewshot_seed": 1234
+  },
+  "git_hash": "5d7dc4c",
+  "date": 1768877621.726423,
+  "transformers_version": "4.57.3",
+  "lm_eval_version": "0.4.10.dev0",
+  "upper_git_hash": null,
+  "tokenizer_pad_token": [
+    "<|endoftext|>",
+    "151643"
+  ],
+  "tokenizer_eos_token": [
+    "<|im_end|>",
+    "151645"
+  ],
+  "tokenizer_bos_token": [
+    null,
+    "None"
+  ],
+  "eot_token_id": 151645,
+  "max_length": 40960,
+  "task_hashes": {},
+  "model_source": "hf",
+  "model_name": "Qwen/Qwen3-8B",
+  "model_name_sanitized": "Qwen__Qwen3-8B",
+  "system_instruction": null,
+  "system_instruction_sha": null,
+  "fewshot_as_multiturn": null,
+  "chat_template": null,
+  "chat_template_sha": null,
+  "total_evaluation_time_seconds": "1324.3935976449866"
+}

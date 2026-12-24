@@ -1,0 +1,146 @@
+{
+  "results": {
+    "hendrycks_math500": {
+      "alias": "hendrycks_math500",
+      "exact_match,none": 0.218,
+      "exact_match_stderr,none": 0.018483378223178838
+    }
+  },
+  "group_subtasks": {
+    "hendrycks_math500": []
+  },
+  "configs": {
+    "hendrycks_math500": {
+      "task": "hendrycks_math500",
+      "tag": [
+        "math_word_problems"
+      ],
+      "dataset_path": "HuggingFaceH4/MATH-500",
+      "dataset_name": "default",
+      "test_split": "test",
+      "process_docs": "def process_docs(dataset: datasets.Dataset) -> datasets.Dataset:\n    def _process_doc(doc: dict) -> dict:\n        out_doc = {\n            \"problem\": doc[\"problem\"],\n            \"solution\": doc[\"solution\"],\n            \"answer\": remove_boxed(last_boxed_only_string(doc[\"solution\"])),\n        }\n        return out_doc\n\n    return dataset.map(_process_doc)\n",
+      "doc_to_text": "Problem: {{problem}}\nAnswer:",
+      "doc_to_target": "{{answer}}",
+      "unsafe_code": false,
+      "process_results": "def process_results(doc: dict, results: List[str]) -> Dict[str, int]:\n    retval = 0\n    string_in_last_boxed = last_boxed_only_string(results[0])\n    answer = remove_boxed(string_in_last_boxed)\n    if is_equiv(answer, doc[\"answer\"]):\n        retval = 1\n\n    results = {\n        \"exact_match\": retval,\n    }\n    return results\n",
+      "description": "",
+      "target_delimiter": " ",
+      "fewshot_delimiter": "\n\n",
+      "fewshot_config": {
+        "sampler": "default",
+        "split": null,
+        "process_docs": "<function process_docs at 0x7f12a0f81a20>",
+        "fewshot_indices": null,
+        "samples": null,
+        "doc_to_text": "Problem: {{problem}}\nAnswer:",
+        "doc_to_choice": null,
+        "doc_to_target": "{{answer}}",
+        "gen_prefix": null,
+        "fewshot_delimiter": "\n\n",
+        "target_delimiter": " "
+      },
+      "num_fewshot": 0,
+      "metric_list": [
+        {
+          "metric": "exact_match",
+          "aggregation": "mean",
+          "higher_is_better": true
+        }
+      ],
+      "output_type": "generate_until",
+      "generation_kwargs": {
+        "until": [
+          "Problem:"
+        ],
+        "do_sample": false,
+        "temperature": 0.0,
+        "custom_generate": "tegu",
+        "trust_remote_code": true,
+        "mtp_alpha": 0.4,
+        "future_offsets_comb_idx": 8
+      },
+      "repeats": 1,
+      "should_decontaminate": false,
+      "metadata": {
+        "version": 1.0,
+        "pretrained": "Qwen/Qwen3-8B",
+        "use_tg": true,
+        "tg_checkpoint": "Qwen3-8B.bin"
+      }
+    }
+  },
+  "versions": {
+    "hendrycks_math500": 1.0
+  },
+  "n-shot": {
+    "hendrycks_math500": 0
+  },
+  "higher_is_better": {
+    "hendrycks_math500": {
+      "exact_match": true
+    }
+  },
+  "n-samples": {
+    "hendrycks_math500": {
+      "original": 500,
+      "effective": 500
+    }
+  },
+  "config": {
+    "model": "hf",
+    "model_args": {
+      "pretrained": "Qwen/Qwen3-8B",
+      "use_tg": true,
+      "tg_checkpoint": "Qwen3-8B.bin"
+    },
+    "model_num_parameters": 8190735360,
+    "model_dtype": "torch.bfloat16",
+    "model_revision": "main",
+    "model_sha": "",
+    "batch_size": "8",
+    "batch_sizes": [],
+    "device": "cuda:2",
+    "use_cache": null,
+    "limit": null,
+    "bootstrap_iters": 100000,
+    "gen_kwargs": {
+      "custom_generate": "tegu",
+      "trust_remote_code": true,
+      "mtp_alpha": 0.4,
+      "future_offsets_comb_idx": 8
+    },
+    "random_seed": 0,
+    "numpy_seed": 1234,
+    "torch_seed": 1234,
+    "fewshot_seed": 1234
+  },
+  "git_hash": "5d7dc4c",
+  "date": 1768847005.0359883,
+  "transformers_version": "4.57.3",
+  "lm_eval_version": "0.4.10.dev0",
+  "upper_git_hash": null,
+  "tokenizer_pad_token": [
+    "<|endoftext|>",
+    "151643"
+  ],
+  "tokenizer_eos_token": [
+    "<|im_end|>",
+    "151645"
+  ],
+  "tokenizer_bos_token": [
+    null,
+    "None"
+  ],
+  "eot_token_id": 151645,
+  "max_length": 40960,
+  "task_hashes": {},
+  "model_source": "hf",
+  "model_name": "Qwen/Qwen3-8B",
+  "model_name_sanitized": "Qwen__Qwen3-8B",
+  "system_instruction": null,
+  "system_instruction_sha": null,
+  "fewshot_as_multiturn": null,
+  "chat_template": null,
+  "chat_template_sha": null,
+  "total_evaluation_time_seconds": "905.3347323050257"
+}

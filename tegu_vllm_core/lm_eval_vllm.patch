@@ -1,0 +1,49 @@
+diff --git a/lm_eval/models/__init__.py b/lm_eval/models/__init__.py
+index 218f880..1cf386d 100644
+--- a/lm_eval/models/__init__.py
++++ b/lm_eval/models/__init__.py
+@@ -48,6 +48,7 @@ MODEL_MAPPING = {
+     "steered": "lm_eval.models.hf_steered:SteeredHF",
+     "textsynth": "lm_eval.models.textsynth:TextSynthLM",
+     "vllm": "lm_eval.models.vllm_causallms:VLLM",
++    "vllm-tegu": "lm_eval.models.vllm_tegu:TeGuVLLM",
+     "vllm-vlm": "lm_eval.models.vllm_vlms:VLLM_VLM",
+     "watsonx_llm": "lm_eval.models.ibm_watsonx_ai:IBMWatsonxAI",
+ }
+diff --git a/lm_eval/models/vllm_causallms.py b/lm_eval/models/vllm_causallms.py
+index 50cdabd..7c5da4c 100644
+--- a/lm_eval/models/vllm_causallms.py
++++ b/lm_eval/models/vllm_causallms.py
+@@ -649,7 +649,10 @@ class VLLM(TemplateLM):
+                     raise ValueError(
+                         f"Expected `kwargs` to be of type `dict` but got {type(gen_kwargs)}"
+                     )
+-                if "max_gen_toks" in kwargs.keys():
++                if "max_new_tokens" in kwargs:
++                    max_gen_toks = kwargs.pop("max_new_tokens")
++                    kwargs.pop("max_gen_toks", None)
++                elif "max_gen_toks" in kwargs:
+                     max_gen_toks = kwargs.pop("max_gen_toks")
+                 else:
+                     max_gen_toks = self.max_gen_toks
+@@ -678,15 +681,17 @@ class VLLM(TemplateLM):
+             )
+ 
+             # cache generations
+-            for output, context in zip(cont, context):
++            for output, prompt, gen_kwargs, params in zip(
++                cont, context, all_gen_kwargs, sampling_params, strict=True
++            ):
+                 generated_text: str = output.outputs[0].text
+                 # use secondary stop seqs to cut off should-have-been-stopped content post-hoc
+                 generated_text = postprocess_generated_text(
+-                    generated_text, until, self.think_end_token
++                    generated_text, params.stop, self.think_end_token
+                 )
+                 res.append(generated_text)
+                 self.cache_hook.add_partial(
+-                    "generate_until", (context, gen_kwargs), generated_text
++                    "generate_until", (prompt, gen_kwargs), generated_text
+                 )
+                 pbar.update(1)
+ 
